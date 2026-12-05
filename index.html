@@ -213,229 +213,259 @@
   }
   </script>
 
-  <script type="module">
-    import * as THREE from 'three';
+  
+<script type="module">
+  import * as THREE from 'three';
 
-    const container = document.getElementById('globe-container');
+  const container = document.getElementById('globe-container');
 
-    const scene = new THREE.Scene();
+  const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(
-      38,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
+  const camera = new THREE.PerspectiveCamera(
+    38,
+    container.clientWidth / container.clientHeight,
+    0.1,
+    100
+  );
 
-    camera.position.z = 7;
+  camera.position.z = 7;
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true
-    });
+  const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true
+  });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    container.appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  container.appendChild(renderer.domElement);
 
-    // Globe structure
-    const globeGroup = new THREE.Group();
-    scene.add(globeGroup);
+  // ONE unified rotating globe
+  const globeGroup = new THREE.Group();
+  scene.add(globeGroup);
 
-    const sphereGeometry = new THREE.SphereGeometry(1.55, 96, 96);
+  // Main sphere
+  const sphereMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x922b43,
+    metalness: 0.35,
+    roughness: 0.28,
+    clearcoat: 1,
+    clearcoatRoughness: 0.18
+  });
 
-    const sphereMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x8e243b,
-      metalness: 0.42,
-      roughness: 0.3,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.2
-    });
+  const sphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.55, 128, 128),
+    sphereMaterial
+  );
 
-    const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
-    globeGroup.add(sphere);
+  globeGroup.add(sphere);
 
-    // Subtle globe grid
-    const gridMaterial = new THREE.MeshBasicMaterial({
+  // Subtle globe grid
+  const grid = new THREE.Mesh(
+    new THREE.SphereGeometry(1.558, 32, 24),
+    new THREE.MeshBasicMaterial({
       color: 0xf3a0a6,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.10,
       wireframe: true
-    });
+    })
+  );
 
-    const grid = new THREE.Mesh(
-      new THREE.SphereGeometry(1.558, 24, 16),
-      gridMaterial
+  globeGroup.add(grid);
+
+  // Original UMNA emblem — curved onto the sphere
+  const logoImage = new Image();
+  logoImage.crossOrigin = 'anonymous';
+
+  logoImage.onload = () => {
+    const size = 1024;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+
+    const ctx = canvas.getContext('2d');
+
+    const sourceSize = Math.min(
+      logoImage.naturalWidth,
+      logoImage.naturalHeight
     );
 
-    globeGroup.add(grid);
+    const sx = (logoImage.naturalWidth - sourceSize) / 2;
+    const sy = (logoImage.naturalHeight - sourceSize) / 2;
 
-    // Original UMNA emblem
-    const logoImage = new Image();
+    ctx.drawImage(
+      logoImage,
+      sx, sy, sourceSize, sourceSize,
+      0, 0, size, size
+    );
 
-    logoImage.onload = () => {
-      const size = Math.min(
-        logoImage.naturalWidth,
-        logoImage.naturalHeight
-      );
+    // Remove the teal background from the original photograph
+    const pixels = ctx.getImageData(0, 0, size, size);
+    const data = pixels.data;
 
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
 
-      const ctx = canvas.getContext('2d');
-
-      const sx = (logoImage.naturalWidth - size) / 2;
-      const sy = (logoImage.naturalHeight - size) / 2;
-
-      ctx.drawImage(
-        logoImage,
-        sx, sy, size, size,
-        0, 0, size, size
-      );
-
-      // Remove the teal photograph background
-      const pixels = ctx.getImageData(0, 0, size, size);
-      const data = pixels.data;
-
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-
-        if (g > r * 1.12 && b > r * 0.9 && g > 45) {
-          data[i + 3] = 0;
-        }
+      if (g > r * 1.12 && b > r * 0.9 && g > 45) {
+        data[i + 3] = 0;
       }
-
-      ctx.putImageData(pixels, 0, 0);
-
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.colorSpace = THREE.SRGBColorSpace;
-
-      const logoMaterial = new THREE.MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
-
-      const logo = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.75, 2.75),
-        logoMaterial
-      );
-
-      logo.position.z = 1.48;
-      globeGroup.add(logo);
-    };
-
-    logoImage.onerror = () => {
-      console.error('UMNA logo could not be loaded.');
-    };
-
-    logoImage.src = './umna-logo.png';
-
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-
-    const mainLight = new THREE.PointLight(0xffa0aa, 3.5, 12);
-    mainLight.position.set(-3, 3, 5);
-    scene.add(mainLight);
-
-    const redLight = new THREE.PointLight(0xc52d4b, 3, 10);
-    redLight.position.set(3, -2, 2);
-    scene.add(redLight);
-
-    // Atmospheric particles
-    const particleCount = 500;
-    const positions = new Float32Array(particleCount * 3);
-
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 13;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 5;
     }
 
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute(
-      'position',
-      new THREE.BufferAttribute(positions, 3)
+    ctx.putImageData(pixels, 0, 0);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    // A spherical cap, not a flat plane
+    const emblemGeometry = new THREE.SphereGeometry(
+      1.568,
+      128,
+      128,
+      Math.PI / 2 - 0.88,
+      1.76,
+      Math.PI / 2 - 0.88,
+      1.76
     );
 
-    const particles = new THREE.Points(
-      particleGeometry,
-      new THREE.PointsMaterial({
-        color: 0xf3a0a6,
-        size: 0.018,
-        transparent: true,
-        opacity: 0.6
-      })
+    const emblemMaterial = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      side: THREE.FrontSide,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
+    });
+
+    const emblem = new THREE.Mesh(
+      emblemGeometry,
+      emblemMaterial
     );
 
-    scene.add(particles);
+    globeGroup.add(emblem);
+  };
 
-    // Pointer interaction
-    let targetX = 0;
-    let targetY = 0;
+  logoImage.onerror = () => {
+    console.error('Could not load ./umna-logo.png');
+  };
 
-    container.addEventListener('pointermove', (event) => {
-      const rect = container.getBoundingClientRect();
+  logoImage.src = './umna-logo.png';
 
-      targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.5;
-      targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.3;
-    });
+  // Lighting
+  scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
-    container.addEventListener('pointerleave', () => {
-      targetX = 0;
-      targetY = 0;
-    });
+  const mainLight = new THREE.PointLight(0xffb1b7, 3.5, 12);
+  mainLight.position.set(-3, 3, 5);
+  scene.add(mainLight);
 
-    // Animation
-    const clock = new THREE.Clock();
+  const redLight = new THREE.PointLight(0xc52d4b, 2.5, 10);
+  redLight.position.set(3, -2, 2);
+  scene.add(redLight);
 
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+  // Atmospheric particles
+  const particleCount = 500;
+  const positions = new Float32Array(particleCount * 3);
 
-    function animate() {
-      requestAnimationFrame(animate);
+  for (let i = 0; i < particleCount; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 13;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 5;
+  }
 
-      const elapsed = clock.getElapsedTime();
+  const particleGeometry = new THREE.BufferGeometry();
 
-      if (!reducedMotion) {
-        globeGroup.rotation.y += 0.0018;
-        globeGroup.rotation.x +=
-          (targetX - globeGroup.rotation.x) * 0.025;
-        globeGroup.rotation.y +=
-          (targetY - globeGroup.rotation.y) * 0.025;
+  particleGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(positions, 3)
+  );
 
-        particles.rotation.y = elapsed * 0.012;
+  const particles = new THREE.Points(
+    particleGeometry,
+    new THREE.PointsMaterial({
+      color: 0xf3a0a6,
+      size: 0.018,
+      transparent: true,
+      opacity: 0.55
+    })
+  );
 
-        // Gentle colour changes around the globe
-        const hue = 0.97 + Math.sin(elapsed * 0.35) * 0.018;
-        sphereMaterial.color.setHSL(hue, 0.65, 0.32);
+  scene.add(particles);
 
-        mainLight.intensity =
-          3.2 + Math.sin(elapsed * 0.7) * 0.35;
-      }
+  // Gentle pointer interaction
+  let targetX = 0;
+  let targetY = 0;
 
-      renderer.render(scene, camera);
+  container.addEventListener('pointermove', (event) => {
+    const rect = container.getBoundingClientRect();
+
+    targetY = (
+      (event.clientX - rect.left) / rect.width - 0.5
+    ) * 0.35;
+
+    targetX = (
+      (event.clientY - rect.top) / rect.height - 0.5
+    ) * 0.2;
+  });
+
+  container.addEventListener('pointerleave', () => {
+    targetX = 0;
+    targetY = 0;
+  });
+
+  // Animation
+  const clock = new THREE.Clock();
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const elapsed = clock.getElapsedTime();
+
+    if (!reducedMotion) {
+      // Consistent natural rotation
+      globeGroup.rotation.y = elapsed * 0.13 + targetY;
+
+      globeGroup.rotation.x +=
+        (targetX - globeGroup.rotation.x) * 0.025;
+
+      particles.rotation.y = elapsed * 0.012;
+
+      // Subtle colour variation
+      const hue = 0.97 + Math.sin(elapsed * 0.25) * 0.012;
+      sphereMaterial.color.setHSL(hue, 0.65, 0.32);
+
+      mainLight.intensity =
+        3.3 + Math.sin(elapsed * 0.6) * 0.25;
     }
 
-    animate();
+    renderer.render(scene, camera);
+  }
 
-    // Responsive resizing
-    window.addEventListener('resize', () => {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+  animate();
 
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+  // Responsive resizing
+  window.addEventListener('resize', () => {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
 
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    });
-  </script>
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 2)
+    );
+  });
+</script>
+
+    
+            
+        
 </body>
 </html>
