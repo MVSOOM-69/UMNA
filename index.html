@@ -9,7 +9,6 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
@@ -18,9 +17,7 @@
       --deep-red: #74243A;
       --crimson: #C65D68;
       --soft-red: #E9A0A5;
-      --rose: #F8EDEF;
       --ivory: #F8F4F1;
-      --white: #FFFFFF;
     }
 
     * {
@@ -29,9 +26,7 @@
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--maroon);
@@ -40,150 +35,139 @@
       overflow-x: hidden;
     }
 
-    body[dir="rtl"] {
-      font-family: 'Noto Sans Arabic', sans-serif;
-    }
-
     .hero {
       position: relative;
       min-height: 100svh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
       overflow: hidden;
-      padding: 100px 24px 60px;
+      text-align: center;
+      padding: 100px 20px 75px;
       background:
-        radial-gradient(
-          ellipse at center,
-          rgba(198, 93, 104, 0.19),
-          transparent 55%
-        ),
+        radial-gradient(ellipse at 50% 45%,
+          rgba(198,93,104,.22), transparent 55%),
         var(--maroon);
     }
 
-    .hero::before {
-      content: "";
+    #globe-container {
       position: absolute;
       inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(1px 1px at 20% 30%, #ffffff55 50%, transparent),
-        radial-gradient(1px 1px at 75% 65%, #ffffff44 50%, transparent),
-        radial-gradient(2px 2px at 45% 80%, #ffffff33 50%, transparent);
-      background-size: 180px 180px;
-      opacity: 0.5;
+      z-index: 1;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #globe-container:active { cursor: grabbing; }
+
+    #globe-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .navigation {
       position: absolute;
-      z-index: 5;
-      top: 30px;
+      top: 28px;
       left: 5%;
       right: 5%;
+      z-index: 5;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
     }
 
     .brand {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 29px;
+      font-size: 30px;
       letter-spacing: 5px;
-      color: var(--ivory);
     }
 
-    .language-selector {
-      background: transparent;
+    select {
+      color: var(--ivory);
+      background: rgba(80,24,39,.7);
       border: 1px solid #ffffff55;
-      color: var(--ivory);
-      padding: 9px 15px;
       border-radius: 30px;
+      padding: 9px 15px;
       font-family: 'Manrope', sans-serif;
-      cursor: pointer;
-      outline: none;
     }
 
-    .language-selector option {
-      color: #222;
-    }
+    select option { color: #222; }
 
     .hero-content {
       position: relative;
-      z-index: 2;
-      max-width: 850px;
+      z-index: 3;
+      pointer-events: none;
+      margin-top: 270px;
       animation: reveal 1.5s ease both;
+      text-shadow: 0 2px 20px #501827;
     }
 
     .hero-label {
-      font-size: 11px;
-      letter-spacing: 5px;
-      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 4px;
       color: var(--soft-red);
-      margin-bottom: 20px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
     }
 
     h1 {
       font-family: 'Cormorant Garamond', serif;
       font-weight: 400;
-      font-size: clamp(55px, 10vw, 110px);
-      line-height: 0.95;
-      letter-spacing: 2px;
+      font-size: clamp(45px, 8vw, 76px);
+      letter-spacing: 5px;
     }
 
     .hero-description {
-      margin-top: 24px;
-      font-size: clamp(12px, 2vw, 15px);
-      letter-spacing: 2px;
-      color: #f8edefcc;
-      line-height: 2;
+      max-width: 480px;
+      margin: 8px auto 0;
+      color: #f8edef;
+      font-size: 12px;
+      line-height: 1.9;
+      letter-spacing: 1px;
     }
 
     .scroll-indicator {
       position: absolute;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 10px;
+      z-index: 4;
+      bottom: 28px;
+      font-size: 9px;
       letter-spacing: 4px;
       color: var(--soft-red);
-      animation: float 2s ease-in-out infinite;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .globe-caption {
+      position: absolute;
+      z-index: 3;
+      top: 17%;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      color: #f8edef88;
+      font-size: 9px;
+      letter-spacing: 4px;
     }
 
     @keyframes reveal {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes float {
-      0%, 100% { transform: translate(-50%, 0); }
-      50% { transform: translate(-50%, -8px); }
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
     }
 
-    @media (max-width: 600px) {
-      .navigation {
-        top: 22px;
-      }
-
-      .brand {
-        font-size: 24px;
-      }
-
-      .hero {
-        padding-inline: 18px;
-      }
+    @media(max-width:600px) {
+      .hero-content { margin-top: 230px; }
+      .brand { font-size: 24px; }
+      .globe-caption { top: 15%; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
+        animation-duration: .01ms !important;
         scroll-behavior: auto !important;
       }
     }
@@ -196,19 +180,20 @@
 
       <nav class="navigation">
         <div class="brand">UMNA</div>
-
-        <select class="language-selector" id="language">
+        <select id="language" aria-label="Select language">
           <option value="en">EN</option>
           <option value="tr">TR</option>
           <option value="ar">AR</option>
         </select>
       </nav>
 
+      <div class="globe-caption">UNITED MUSLIM NATIONS ASSOCIATION</div>
+
+      <div id="globe-container"></div>
+
       <div class="hero-content">
         <p class="hero-label">United Muslim Nations Association</p>
-
         <h1>UMNA</h1>
-
         <p class="hero-description">
           An independent think tank dedicated to research,
           strategic analysis and international dialogue.
@@ -219,5 +204,238 @@
 
     </section>
   </main>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const container = document.getElementById('globe-container');
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      100
+    );
+
+    camera.position.z = 7;
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    // Globe structure
+    const globeGroup = new THREE.Group();
+    scene.add(globeGroup);
+
+    const sphereGeometry = new THREE.SphereGeometry(1.55, 96, 96);
+
+    const sphereMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x8e243b,
+      metalness: 0.42,
+      roughness: 0.3,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.2
+    });
+
+    const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+    globeGroup.add(sphere);
+
+    // Subtle globe grid
+    const gridMaterial = new THREE.MeshBasicMaterial({
+      color: 0xf3a0a6,
+      transparent: true,
+      opacity: 0.12,
+      wireframe: true
+    });
+
+    const grid = new THREE.Mesh(
+      new THREE.SphereGeometry(1.558, 24, 16),
+      gridMaterial
+    );
+
+    globeGroup.add(grid);
+
+    // Original UMNA emblem
+    const logoImage = new Image();
+
+    logoImage.onload = () => {
+      const size = Math.min(
+        logoImage.naturalWidth,
+        logoImage.naturalHeight
+      );
+
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext('2d');
+
+      const sx = (logoImage.naturalWidth - size) / 2;
+      const sy = (logoImage.naturalHeight - size) / 2;
+
+      ctx.drawImage(
+        logoImage,
+        sx, sy, size, size,
+        0, 0, size, size
+      );
+
+      // Remove the teal photograph background
+      const pixels = ctx.getImageData(0, 0, size, size);
+      const data = pixels.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+
+        if (g > r * 1.12 && b > r * 0.9 && g > 45) {
+          data[i + 3] = 0;
+        }
+      }
+
+      ctx.putImageData(pixels, 0, 0);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+
+      const logoMaterial = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+
+      const logo = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.75, 2.75),
+        logoMaterial
+      );
+
+      logo.position.z = 1.48;
+      globeGroup.add(logo);
+    };
+
+    logoImage.onerror = () => {
+      console.error('UMNA logo could not be loaded.');
+    };
+
+    logoImage.src = './umna-logo.png';
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+
+    const mainLight = new THREE.PointLight(0xffa0aa, 3.5, 12);
+    mainLight.position.set(-3, 3, 5);
+    scene.add(mainLight);
+
+    const redLight = new THREE.PointLight(0xc52d4b, 3, 10);
+    redLight.position.set(3, -2, 2);
+    scene.add(redLight);
+
+    // Atmospheric particles
+    const particleCount = 500;
+    const positions = new Float32Array(particleCount * 3);
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 13;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 5;
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    const particles = new THREE.Points(
+      particleGeometry,
+      new THREE.PointsMaterial({
+        color: 0xf3a0a6,
+        size: 0.018,
+        transparent: true,
+        opacity: 0.6
+      })
+    );
+
+    scene.add(particles);
+
+    // Pointer interaction
+    let targetX = 0;
+    let targetY = 0;
+
+    container.addEventListener('pointermove', (event) => {
+      const rect = container.getBoundingClientRect();
+
+      targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.5;
+      targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.3;
+    });
+
+    container.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+    });
+
+    // Animation
+    const clock = new THREE.Clock();
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsed = clock.getElapsedTime();
+
+      if (!reducedMotion) {
+        globeGroup.rotation.y += 0.0018;
+        globeGroup.rotation.x +=
+          (targetX - globeGroup.rotation.x) * 0.025;
+        globeGroup.rotation.y +=
+          (targetY - globeGroup.rotation.y) * 0.025;
+
+        particles.rotation.y = elapsed * 0.012;
+
+        // Gentle colour changes around the globe
+        const hue = 0.97 + Math.sin(elapsed * 0.35) * 0.018;
+        sphereMaterial.color.setHSL(hue, 0.65, 0.32);
+
+        mainLight.intensity =
+          3.2 + Math.sin(elapsed * 0.7) * 0.35;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Responsive resizing
+    window.addEventListener('resize', () => {
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+  </script>
 </body>
 </html>
