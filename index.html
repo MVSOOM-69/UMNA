@@ -273,86 +273,10 @@
 
   globeGroup.add(grid);
 
-  // Original UMNA emblem — curved onto the sphere
-  const logoImage = new Image();
-  logoImage.crossOrigin = 'anonymous';
+ 
+    
 
-  logoImage.onload = () => {
-    const size = 1024;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-
-    const ctx = canvas.getContext('2d');
-
-    const sourceSize = Math.min(
-      logoImage.naturalWidth,
-      logoImage.naturalHeight
-    );
-
-    const sx = (logoImage.naturalWidth - sourceSize) / 2;
-    const sy = (logoImage.naturalHeight - sourceSize) / 2;
-
-    ctx.drawImage(
-      logoImage,
-      sx, sy, sourceSize, sourceSize,
-      0, 0, size, size
-    );
-
-    // Remove the teal background from the original photograph
-    const pixels = ctx.getImageData(0, 0, size, size);
-    const data = pixels.data;
-
-    for (let i = 0; i < data.length; i += 4) {
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-
-      if (g > r * 1.12 && b > r * 0.9 && g > 45) {
-        data[i + 3] = 0;
-      }
-    }
-
-    ctx.putImageData(pixels, 0, 0);
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-
-    // A spherical cap, not a flat plane
-    const emblemGeometry = new THREE.SphereGeometry(
-      1.568,
-      128,
-      128,
-      Math.PI / 2 - 0.88,
-      1.76,
-      Math.PI / 2 - 0.88,
-      1.76
-    );
-
-    const emblemMaterial = new THREE.MeshBasicMaterial({
-      map: texture,
-      transparent: true,
-      side: THREE.FrontSide,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -1
-    });
-
-    const emblem = new THREE.Mesh(
-      emblemGeometry,
-      emblemMaterial
-    );
-
-    globeGroup.add(emblem);
-  };
-
-  logoImage.onerror = () => {
-    console.error('Could not load ./umna-logo.png');
-  };
-
-  logoImage.src = './umna-logo.png';
 
   // Lighting
   scene.add(new THREE.AmbientLight(0xffffff, 1.0));
