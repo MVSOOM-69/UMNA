@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#501827">
+  <title>UMNA — United Muslim Nations Association</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --maroon: #501827;
+      --deep-red: #74243A;
+      --crimson: #C65D68;
+      --soft-red: #E9A0A5;
+      --rose: #F8EDEF;
+      --ivory: #F8F4F1;
+      --white: #FFFFFF;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--maroon);
+      color: var(--ivory);
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body[dir="rtl"] {
+      font-family: 'Noto Sans Arabic', sans-serif;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding: 100px 24px 60px;
+      background:
+        radial-gradient(
+          ellipse at center,
+          rgba(198, 93, 104, 0.19),
+          transparent 55%
+        ),
+        var(--maroon);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, #ffffff55 50%, transparent),
+        radial-gradient(1px 1px at 75% 65%, #ffffff44 50%, transparent),
+        radial-gradient(2px 2px at 45% 80%, #ffffff33 50%, transparent);
+      background-size: 180px 180px;
+      opacity: 0.5;
+    }
+
+    .navigation {
+      position: absolute;
+      z-index: 5;
+      top: 30px;
+      left: 5%;
+      right: 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 29px;
+      letter-spacing: 5px;
+      color: var(--ivory);
+    }
+
+    .language-selector {
+      background: transparent;
+      border: 1px solid #ffffff55;
+      color: var(--ivory);
+      padding: 9px 15px;
+      border-radius: 30px;
+      font-family: 'Manrope', sans-serif;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .language-selector option {
+      color: #222;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 850px;
+      animation: reveal 1.5s ease both;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--soft-red);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 400;
+      font-size: clamp(55px, 10vw, 110px);
+      line-height: 0.95;
+      letter-spacing: 2px;
+    }
+
+    .hero-description {
+      margin-top: 24px;
+      font-size: clamp(12px, 2vw, 15px);
+      letter-spacing: 2px;
+      color: #f8edefcc;
+      line-height: 2;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--soft-red);
+      animation: float 2s ease-in-out infinite;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -8px); }
+    }
+
+    @media (max-width: 600px) {
+      .navigation {
+        top: 22px;
+      }
+
+      .brand {
+        font-size: 24px;
+      }
+
+      .hero {
+        padding-inline: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <section class="hero" id="home">
+
+      <nav class="navigation">
+        <div class="brand">UMNA</div>
+
+        <select class="language-selector" id="language">
+          <option value="en">EN</option>
+          <option value="tr">TR</option>
+          <option value="ar">AR</option>
+        </select>
+      </nav>
+
+      <div class="hero-content">
+        <p class="hero-label">United Muslim Nations Association</p>
+
+        <h1>UMNA</h1>
+
+        <p class="hero-description">
+          An independent think tank dedicated to research,
+          strategic analysis and international dialogue.
+        </p>
+      </div>
+
+      <div class="scroll-indicator">SCROLL TO EXPLORE</div>
+
+    </section>
+  </main>
+</body>
+</html>
