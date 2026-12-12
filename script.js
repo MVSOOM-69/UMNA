@@ -1,293 +1,446 @@
-/* =========================================
-   UMNA — HOMEPAGE INTERACTIONS
-========================================= */
 
-const loader = document.getElementById("loader");
-const header = document.getElementById("header");
-const menu = document.getElementById("fullscreenMenu");
-const menuTrigger = document.getElementById("menuTrigger");
-const menuClose = document.getElementById("menuClose");
-const languageButton = document.getElementById("languageButton");
-const languageDropdown = document.getElementById("languageDropdown");
-const currentLanguage = document.getElementById("currentLanguage");
+/* =========================================================
+   UMNA — OFFICIAL WEBSITE
+   INTERACTIONS & ANIMATIONS
+========================================================= */
 
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    loader.classList.add("loaded");
-  }, 500);
-});
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (selector, parent = document) =>
+    parent.querySelector(selector);
 
-document.getElementById("year").textContent = new Date().getFullYear();
+  const $$ = (selector, parent = document) =>
+    [...parent.querySelectorAll(selector)];
 
-/* HEADER SCROLL */
+  /* =======================================================
+     1. LOADING SCREEN
+  ======================================================= */
 
-function updateHeader() {
-  header.classList.toggle("scrolled", window.scrollY > 60);
-}
+  const loader = $(".site-loader");
+  const loaderCounter = $(".loader-counter");
+  const loaderLine = $(".loader-line span");
 
-window.addEventListener("scroll", updateHeader);
-updateHeader();
+  if (loader) {
+    let progress = 0;
 
-/* FULLSCREEN NAVIGATION */
+    const loadingInterval = setInterval(() => {
+      progress = Math.min(progress + Math.floor(Math.random() * 9) + 4, 90);
 
-function openMenu() {
-  menu.classList.add("open");
-  menu.setAttribute("aria-hidden", "false");
-  document.body.classList.add("menu-open");
-  menuTrigger.setAttribute("aria-expanded", "true");
-}
+      if (loaderCounter) {
+        loaderCounter.textContent = `${progress}%`;
+      }
 
-function closeMenu() {
-  menu.classList.remove("open");
-  menu.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("menu-open");
-  menuTrigger.setAttribute("aria-expanded", "false");
-}
+      if (loaderLine) {
+        loaderLine.style.width = `${progress}%`;
+      }
+    }, 100);
 
-menuTrigger.addEventListener("click", openMenu);
-menuClose.addEventListener("click", closeMenu);
+    const finishLoading = () => {
+      clearInterval(loadingInterval);
+      progress = 100;
 
-document.querySelectorAll(".menu-links a").forEach(link => {
-  link.addEventListener("click", closeMenu);
-});
+      if (loaderCounter) loaderCounter.textContent = "100%";
+      if (loaderLine) loaderLine.style.width = "100%";
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeMenu();
-    languageDropdown.classList.remove("open");
+      setTimeout(() => {
+        loader.classList.add("loaded");
+        document.body.classList.add("site-loaded");
+
+        setTimeout(() => {
+          loader.remove();
+        }, 1000);
+      }, 250);
+    };
+
+    if (document.readyState === "complete") {
+      finishLoading();
+    } else {
+      window.addEventListener("load", finishLoading, { once: true });
+    }
+
+    // Safety fallback in case an external resource takes too long.
+    setTimeout(finishLoading, 5000);
   }
-});
 
-/* LANGUAGE SELECTOR */
+  /* =======================================================
+     2. NAVIGATION MENU
+  ======================================================= */
 
-languageButton.addEventListener("click", () => {
-  languageDropdown.classList.toggle("open");
-});
+  const menuToggle =
+    $("#menuToggle") || $(".menu-toggle");
 
-document.addEventListener("click", event => {
-  if (!event.target.closest(".language-switch")) {
-    languageDropdown.classList.remove("open");
+  const navigation =
+    $(".navigation-overlay") ||
+    $("#navLinks") ||
+    $(".main-navigation") ||
+    $(".nav-links");
+
+  const globe =
+    $(".globe-icon") ||
+    $("#globe-container");
+
+  let menuOpen = false;
+
+  const openMenu = () => {
+    if (!navigation || !menuToggle) return;
+
+    menuOpen = true;
+
+    navigation.classList.add("open", "is-open");
+    menuToggle.classList.add("is-open");
+    document.body.classList.add("menu-open");
+
+    menuToggle.setAttribute("aria-expanded", "true");
+    menuToggle.setAttribute("aria-label", "Close navigation");
+
+    // Rotate the globe whenever the menu opens.
+    if (globe) {
+      globe.classList.remove("globe-rotate");
+      void globe.offsetWidth;
+      globe.classList.add("globe-rotate");
+    }
+  };
+
+  const closeMenu = () => {
+    if (!navigation || !menuToggle) return;
+
+    menuOpen = false;
+
+    navigation.classList.remove("open", "is-open");
+    menuToggle.classList.remove("is-open");
+    document.body.classList.remove("menu-open");
+
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+  };
+
+  const toggleMenu = () => {
+    menuOpen ? closeMenu() : openMenu();
+  };
+
+  if (menuToggle) {
+    menuToggle.addEventListener("click", toggleMenu);
+    menuToggle.setAttribute("aria-expanded", "false");
   }
-});
 
-const translations = {
-  en: {
-    menu: "MENU",
-    heroEyebrow: "AN INDEPENDENT FOUNDATION",
-    heroTitle: 'A vision beyond borders.<br>A purpose beyond <em>generations.</em>',
-    heroDescription: "Bringing people together through knowledge, leadership and meaningful cooperation.",
-    discover: "DISCOVER UMNA",
-    heroBottom: "KNOWLEDGE · DIALOGUE · COOPERATION",
-    scroll: "SCROLL TO EXPLORE",
-    introLabel: "INTRODUCTION",
-    introTitle: 'Ideas shape societies.<br>People shape the <em>future.</em>',
-    introText: "UMNA is a foundation built around the belief that knowledge, thoughtful dialogue and responsible leadership can contribute to a better future.",
-    aboutLink: "MORE ABOUT UMNA",
-    architectureCaption: "A SHARED SPACE FOR IDEAS AND PURPOSE.",
-    valuesLabel: "WHAT WE STAND FOR",
-    valuesTitle: 'Principles that<br>guide our <em>purpose.</em>',
-    valueOneTitle: "Knowledge",
-    valueOneText: "Encouraging learning, research and intellectual development.",
-    valueTwoTitle: "Leadership",
-    valueTwoText: "Supporting responsible leadership and the development of people.",
-    valueThreeTitle: "Cooperation",
-    valueThreeText: "Creating connections through dialogue and shared understanding.",
-    initiativesLabel: "OUR INITIATIVES",
-    initiativesTitle: 'A space for ideas<br>to become <em>action.</em>',
-    initiativesIntro: "Discover the initiatives that are part of the UMNA ecosystem.",
-    initiativeTag: "UMNA INITIATIVE",
-    initiativeDescription: "A space dedicated to women's participation, ideas and initiatives.",
-    exploreInitiative: "EXPLORE INITIATIVE",
-    approachLabel: "OUR APPROACH",
-    approachTitle: 'From understanding<br>to <em>meaningful action.</em>',
-    approachOneTitle: "Discover",
-    approachOneText: "Identifying challenges, questions and opportunities.",
-    approachTwoTitle: "Understand",
-    approachTwoText: "Learning through research and the exchange of perspectives.",
-    approachThreeTitle: "Develop",
-    approachThreeText: "Turning knowledge and ideas into meaningful initiatives.",
-    approachFourTitle: "Connect",
-    approachFourText: "Building relationships through dialogue and cooperation.",
-    closingEyebrow: "THE NEXT CHAPTER BEGINS WITH US",
-    closingTitle: 'The future is shaped by those who choose to <em>build it.</em>',
-    contactLink: "GET IN TOUCH",
-    footerDescription: "A foundation for knowledge, leadership and meaningful cooperation.",
-    footerExplore: "EXPLORE",
-    footerContact: "CONTACT",
-    rights: "ALL RIGHTS RESERVED.",
-    footerNote: "BUILT WITH PURPOSE.",
-    close: "CLOSE",
-    menuEyebrow: "EXPLORE UMNA",
-    navHome: "Home",
-    navAbout: "About UMNA",
-    navInitiatives: "Initiatives",
-    navResearch: "Research",
-    navGallery: "Gallery",
-    navContact: "Contact",
-    menuBottom: "KNOWLEDGE · DIALOGUE · COOPERATION"
-  },
+  // Close after choosing a navigation link.
+  $$(".navigation-overlay a, #navLinks a, .main-navigation a, .nav-links a")
+    .forEach(link => {
+      link.addEventListener("click", closeMenu);
+    });
 
-  tr: {
-    menu: "MENÜ",
-    heroEyebrow: "BAĞIMSIZ BİR VAKIF",
-    heroTitle: 'Sınırların ötesinde bir vizyon.<br>Nesillerin ötesinde bir <em>amaç.</em>',
-    heroDescription: "Bilgi, liderlik ve anlamlı iş birliği aracılığıyla insanları bir araya getiriyoruz.",
-    discover: "UMNA'YI KEŞFET",
-    heroBottom: "BİLGİ · DİYALOG · İŞ BİRLİĞİ",
-    scroll: "KEŞFETMEK İÇİN KAYDIR",
-    introLabel: "GİRİŞ",
-    introTitle: 'Fikirler toplumları şekillendirir.<br>Geleceği ise <em>insanlar.</em>',
-    introText: "UMNA; bilgi, düşünceye dayalı diyalog ve sorumlu liderliğin daha iyi bir geleceğe katkı sağlayabileceği inancıyla kurulmuş bir vakıftır.",
-    aboutLink: "UMNA HAKKINDA",
-    architectureCaption: "FİKİRLER VE AMAÇLAR İÇİN ORTAK BİR ALAN.",
-    valuesLabel: "İLKELERİMİZ",
-    valuesTitle: 'Amacımıza yön veren<br><em>ilkeler.</em>',
-    valueOneTitle: "Bilgi",
-    valueOneText: "Öğrenmeyi, araştırmayı ve entelektüel gelişimi teşvik etmek.",
-    valueTwoTitle: "Liderlik",
-    valueTwoText: "Sorumlu liderliği ve bireylerin gelişimini desteklemek.",
-    valueThreeTitle: "İş Birliği",
-    valueThreeText: "Diyalog ve ortak anlayış yoluyla bağlar kurmak.",
-    initiativesLabel: "GİRİŞİMLERİMİZ",
-    initiativesTitle: 'Fikirlerin eyleme<br>dönüştüğü <em>alan.</em>',
-    initiativesIntro: "UMNA çatısı altındaki girişimleri keşfedin.",
-    initiativeTag: "UMNA GİRİŞİMİ",
-    initiativeDescription: "Kadınların katılımına, fikirlerine ve girişimlerine adanmış bir alan.",
-    exploreInitiative: "GİRİŞİMİ KEŞFET",
-    approachLabel: "YAKLAŞIMIMIZ",
-    approachTitle: 'Anlamaktan<br><em>anlamlı eyleme.</em>',
-    approachOneTitle: "Keşfet",
-    approachOneText: "Zorlukları, soruları ve fırsatları belirlemek.",
-    approachTwoTitle: "Anla",
-    approachTwoText: "Araştırma ve farklı bakış açılarının paylaşımıyla öğrenmek.",
-    approachThreeTitle: "Geliştir",
-    approachThreeText: "Bilgi ve fikirleri anlamlı girişimlere dönüştürmek.",
-    approachFourTitle: "Bağ Kur",
-    approachFourText: "Diyalog ve iş birliği yoluyla ilişkiler geliştirmek.",
-    closingEyebrow: "YENİ BÖLÜM BİZİMLE BAŞLIYOR",
-    closingTitle: 'Gelecek, onu inşa etmeyi seçenler tarafından <em>şekillenir.</em>',
-    contactLink: "İLETİŞİME GEÇ",
-    footerDescription: "Bilgi, liderlik ve anlamlı iş birliği için bir vakıf.",
-    footerExplore: "KEŞFET",
-    footerContact: "İLETİŞİM",
-    rights: "TÜM HAKLARI SAKLIDIR.",
-    footerNote: "BİR AMAÇLA İNŞA EDİLDİ.",
-    close: "KAPAT",
-    menuEyebrow: "UMNA'YI KEŞFET",
-    navHome: "Ana Sayfa",
-    navAbout: "UMNA Hakkında",
-    navInitiatives: "Girişimler",
-    navResearch: "Araştırma",
-    navGallery: "Galeri",
-    navContact: "İletişim",
-    menuBottom: "BİLGİ · DİYALOG · İŞ BİRLİĞİ"
-  },
+  // Close when clicking outside the menu.
+  document.addEventListener("click", event => {
+    if (!menuOpen || !navigation || !menuToggle) return;
 
-  ar: {
-    menu: "القائمة",
-    heroEyebrow: "مؤسسة مستقلة",
-    heroTitle: 'رؤية تتجاوز الحدود.<br>وهدف يتجاوز <em>الأجيال.</em>',
-    heroDescription: "نجمع الناس من خلال المعرفة والقيادة والتعاون الهادف.",
-    discover: "اكتشف UMNA",
-    heroBottom: "المعرفة · الحوار · التعاون",
-    scroll: "تابع للاستكشاف",
-    introLabel: "مقدمة",
-    introTitle: 'الأفكار تشكّل المجتمعات.<br>والناس يصنعون <em>المستقبل.</em>',
-    introText: "UMNA مؤسسة تؤمن بأن المعرفة والحوار الواعي والقيادة المسؤولة يمكن أن تسهم في بناء مستقبل أفضل.",
-    aboutLink: "المزيد عن UMNA",
-    architectureCaption: "مساحة مشتركة للأفكار والهدف.",
-    valuesLabel: "ما نؤمن به",
-    valuesTitle: 'مبادئ توجّه<br><em>رسالتنا.</em>',
-    valueOneTitle: "المعرفة",
-    valueOneText: "تشجيع التعلم والبحث والتطور الفكري.",
-    valueTwoTitle: "القيادة",
-    valueTwoText: "دعم القيادة المسؤولة وتنمية الأفراد.",
-    valueThreeTitle: "التعاون",
-    valueThreeText: "بناء الروابط من خلال الحوار والتفاهم المشترك.",
-    initiativesLabel: "مبادراتنا",
-    initiativesTitle: 'مساحة تتحول فيها الأفكار<br>إلى <em>عمل.</em>',
-    initiativesIntro: "اكتشف المبادرات التي تشكل جزءاً من منظومة UMNA.",
-    initiativeTag: "مبادرة UMNA",
-    initiativeDescription: "مساحة مخصصة لمشاركة المرأة وأفكارها ومبادراتها.",
-    exploreInitiative: "اكتشف المبادرة",
-    approachLabel: "نهجنا",
-    approachTitle: 'من الفهم<br>إلى <em>العمل الهادف.</em>',
-    approachOneTitle: "اكتشف",
-    approachOneText: "تحديد التحديات والأسئلة والفرص.",
-    approachTwoTitle: "افهم",
-    approachTwoText: "التعلم من خلال البحث وتبادل وجهات النظر.",
-    approachThreeTitle: "طوّر",
-    approachThreeText: "تحويل المعرفة والأفكار إلى مبادرات هادفة.",
-    approachFourTitle: "تواصل",
-    approachFourText: "بناء العلاقات من خلال الحوار والتعاون.",
-    closingEyebrow: "الفصل القادم يبدأ معنا",
-    closingTitle: 'المستقبل يصنعه من يختارون <em>بناءه.</em>',
-    contactLink: "تواصل معنا",
-    footerDescription: "مؤسسة من أجل المعرفة والقيادة والتعاون الهادف.",
-    footerExplore: "استكشف",
-    footerContact: "اتصل بنا",
-    rights: "جميع الحقوق محفوظة.",
-    footerNote: "بُني بهدف.",
-    close: "إغلاق",
-    menuEyebrow: "استكشف UMNA",
-    navHome: "الرئيسية",
-    navAbout: "عن UMNA",
-    navInitiatives: "المبادرات",
-    navResearch: "الأبحاث",
-    navGallery: "المعرض",
-    navContact: "اتصل بنا",
-    menuBottom: "المعرفة · الحوار · التعاون"
-  }
-};
-
-function setLanguage(language) {
-  const dictionary = translations[language];
-
-  if (!dictionary) return;
-
-  document.documentElement.lang = language;
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  currentLanguage.textContent = language.toUpperCase();
-
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-
-    if (dictionary[key]) {
-      element.innerHTML = dictionary[key];
+    if (
+      !navigation.contains(event.target) &&
+      !menuToggle.contains(event.target)
+    ) {
+      closeMenu();
     }
   });
 
-  languageDropdown.classList.remove("open");
-  localStorage.setItem("umna-language", language);
-}
-
-document.querySelectorAll("[data-lang]").forEach(button => {
-  button.addEventListener("click", () => {
-    setLanguage(button.dataset.lang);
+  // Escape key closes the menu.
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menuOpen) {
+      closeMenu();
+    }
   });
-});
 
-const savedLanguage = localStorage.getItem("umna-language") || "en";
-setLanguage(savedLanguage);
+  /* =======================================================
+     3. HEADER SCROLL EFFECT
+  ======================================================= */
 
-/* SCROLL REVEAL */
+  const header =
+    $(".site-header") ||
+    $("#navbar") ||
+    $(".navbar");
 
-const revealElements = document.querySelectorAll(".reveal");
+  const scrollProgress = $("#scrollProgress");
 
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries, observerInstance) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observerInstance.unobserve(entry.target);
+  const updateScroll = () => {
+    const scrollY = window.scrollY;
+
+    if (header) {
+      header.classList.toggle("scrolled", scrollY > 40);
+    }
+
+    if (scrollProgress) {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      const percentage =
+        scrollable > 0 ? (scrollY / scrollable) * 100 : 0;
+
+      scrollProgress.style.width = `${percentage}%`;
+    }
+  };
+
+  window.addEventListener("scroll", updateScroll, {
+    passive: true
+  });
+
+  updateScroll();
+
+  /* =======================================================
+     4. SCROLL REVEAL ANIMATIONS
+  ======================================================= */
+
+  const revealElements = $$(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -40px 0px"
+      }
+    );
+
+    revealElements.forEach(element => {
+      revealObserver.observe(element);
+    });
+  } else {
+    revealElements.forEach(element => {
+      element.classList.add("visible");
+    });
+  }
+
+  /* =======================================================
+     5. METHOD CONNECTOR ANIMATION
+  ======================================================= */
+
+  const connectors = $$(".method-connector");
+
+  if ("IntersectionObserver" in window) {
+    const connectorObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("active");
+            connectorObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+
+    connectors.forEach(connector => {
+      connectorObserver.observe(connector);
+    });
+  }
+
+  /* =======================================================
+     6. LANGUAGE SWITCHING
+  ======================================================= */
+
+  const languageControl =
+    $("#language") ||
+    $(".language-button") ||
+    $(".language-select");
+
+  const languageElements = $$("[data-i18n]");
+  const supportedLanguages = ["en", "tr", "ar"];
+
+  const applyLanguage = language => {
+    if (!supportedLanguages.includes(language)) return;
+
+    document.documentElement.lang = language;
+    document.documentElement.dir =
+      language === "ar" ? "rtl" : "ltr";
+
+    // Use translations stored directly on each HTML element.
+    languageElements.forEach(element => {
+      const translatedText = element.getAttribute(
+        `data-${language}`
+      );
+
+      if (translatedText !== null) {
+        element.textContent = translatedText;
       }
     });
-  }, {
-    threshold: 0.12,
-    rootMargin: "0px 0px -35px 0px"
+
+    // Translate placeholders where available.
+    $$("[data-placeholder-en], [data-placeholder-tr], [data-placeholder-ar]")
+      .forEach(element => {
+        const placeholder = element.getAttribute(
+          `data-placeholder-${language}`
+        );
+
+        if (placeholder !== null) {
+          element.setAttribute("placeholder", placeholder);
+        }
+      });
+
+    // Update the language control without changing its options.
+    if (languageControl && languageControl.tagName === "SELECT") {
+      languageControl.value = language;
+    } else if (languageControl) {
+      languageControl.textContent = language.toUpperCase();
+    }
+
+    // Update language buttons.
+    $$("[data-language]").forEach(button => {
+      const active = button.dataset.language === language;
+
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  };
+
+  if (languageControl) {
+    languageControl.addEventListener("change", event => {
+      applyLanguage(event.target.value.toLowerCase());
+    });
+
+    languageControl.addEventListener("click", () => {
+      if (languageControl.tagName !== "SELECT") {
+        const current =
+          document.documentElement.lang || "en";
+
+        const next = {
+          en: "tr",
+          tr: "ar",
+          ar: "en"
+        };
+
+        applyLanguage(next[current] || "en");
+      }
+    });
+  }
+
+  $$("[data-language]").forEach(button => {
+    button.addEventListener("click", () => {
+      applyLanguage(button.dataset.language);
+    });
   });
 
-  revealElements.forEach(element => observer.observe(element));
-} else {
-  revealElements.forEach(element => element.classList.add("visible"));
-}
+  /* =======================================================
+     7. BACK TO TOP
+  ======================================================= */
+
+  const backToTop =
+    $("#backToTop") ||
+    $(".back-to-top");
+
+  if (backToTop) {
+    backToTop.addEventListener("click", event => {
+      event.preventDefault();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    });
+  }
+
+  /* =======================================================
+     8. NEWSLETTER FORM
+  ======================================================= */
+
+  const newsletterForm = $(".newsletter-form");
+  const newsletterMessage = $(".newsletter-message");
+
+  if (newsletterForm) {
+    newsletterForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      if (newsletterMessage) {
+        newsletterMessage.textContent =
+          "Newsletter registration is not connected yet.";
+        newsletterMessage.classList.add("visible");
+      }
+    });
+  }
+
+  /* =======================================================
+     9. CONTACT FORM
+  ======================================================= */
+
+  const contactForm = $(".contact-form");
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", event => {
+      // Do not pretend a message was delivered.
+      if (!contactForm.action || contactForm.action === window.location.href) {
+        event.preventDefault();
+
+        const message = $(".form-message", contactForm);
+
+        if (message) {
+          message.textContent =
+            "The contact form is not connected yet. Please use the contact details provided.";
+        }
+      }
+    });
+  }
+
+  /* =======================================================
+     10. CURRENT YEAR
+  ======================================================= */
+
+  const yearElement = $("#year");
+
+  if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
+  }
+
+  /* =======================================================
+     11. SMOOTH ANCHOR SCROLLING
+  ======================================================= */
+
+  $$('a[href^="#"]').forEach(link => {
+    link.addEventListener("click", event => {
+      const targetID = link.getAttribute("href");
+
+      if (!targetID || targetID === "#") return;
+
+      const target = $(targetID);
+
+      if (!target) return;
+
+      event.preventDefault();
+
+      closeMenu();
+
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+  });
+
+  /* =======================================================
+     12. REDUCED MOTION ACCESSIBILITY
+  ======================================================= */
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+  if (reducedMotion.matches) {
+    document.documentElement.classList.add("reduced-motion");
+
+    revealElements.forEach(element => {
+      element.classList.add("visible");
+    });
+
+    connectors.forEach(element => {
+      element.classList.add("active");
+    });
+  }
+
+  /* =======================================================
+     UMNA INITIALISATION COMPLETE
+  ======================================================= */
+
+  document.documentElement.classList.add("js-ready");
+
+});
